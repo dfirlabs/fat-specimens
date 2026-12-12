@@ -14,7 +14,7 @@ assert_availability_binary()
 {
 	local BINARY=$1
 
-	which ${BINARY} > /dev/null 2>&1
+	which "${BINARY}" > /dev/null 2>&1
 	if test $? -ne ${EXIT_SUCCESS}
 	then
 		echo "Missing binary: ${BINARY}"
@@ -34,22 +34,22 @@ create_test_file_entries()
 	MOUNT_POINT=$1
 
 	# Create an empty file
-	touch ${MOUNT_POINT}/emptyfile
+	touch "${MOUNT_POINT}/emptyfile"
 
 	# Create a directory
-	mkdir ${MOUNT_POINT}/testdir1
+	mkdir "${MOUNT_POINT}/testdir1"
 
 	# Create a file that can be stored as inline data
-	echo "My file" > ${MOUNT_POINT}/testdir1/testfile1
+	echo "My file" > "${MOUNT_POINT}/testdir1/testfile1"
 
 	# Create a file that cannot be stored as inline data
-	cp LICENSE ${MOUNT_POINT}/testdir1/TestFile2
+	cp LICENSE "${MOUNT_POINT}/testdir1/TestFile2"
 
 	# Create a file with a long filename
 	touch "${MOUNT_POINT}/testdir1/My long, very long file name, so very long"
 
 	# Create a file with a filename with the maximum length
-	FILENAME=`printf "l%.0s" {1..255}`
+	FILENAME=$(printf "l%.0s" {1..255})
 	touch "${MOUNT_POINT}/testdir1/${FILENAME}"
 
 	# Create a file with a filename that exceeds the maximum length
@@ -112,9 +112,9 @@ create_test_image_file()
 	shift 3
 	local ARGUMENTS=("$@")
 
-	dd if=/dev/zero of=${IMAGE_FILE} bs=${SECTOR_SIZE} count=$(( ${IMAGE_SIZE} / ${SECTOR_SIZE} )) 2> /dev/null
+	dd if=/dev/zero of="${IMAGE_FILE}" bs="${SECTOR_SIZE}" count=$(( IMAGE_SIZE / SECTOR_SIZE )) 2> /dev/null
 
-	mkfs.fat ${ARGUMENTS[@]} ${IMAGE_FILE} > /dev/null
+	mkfs.fat "${ARGUMENTS[@]}" "${IMAGE_FILE}" > /dev/null
 }
 
 # Creates a test image file with file entries.
@@ -133,13 +133,13 @@ create_test_image_file_with_file_entries()
 	shift 3
 	local ARGUMENTS=("$@")
 
-	create_test_image_file ${IMAGE_FILE} ${IMAGE_SIZE} ${SECTOR_SIZE} ${ARGUMENTS[@]}
+	create_test_image_file "${IMAGE_FILE}" "${IMAGE_SIZE}" "${SECTOR_SIZE}" "${ARGUMENTS[@]}"
 
 	CURRENT_GID=$( id -g )
 	CURRENT_UID=$( id -u )
-	sudo mount -o loop,rw,gid=${CURRENT_GID},uid=${CURRENT_UID} ${IMAGE_FILE} ${MOUNT_POINT}
+	sudo mount -o loop,rw,gid="${CURRENT_GID}",uid="${CURRENT_UID}" "${IMAGE_FILE}" "${MOUNT_POINT}"
 
-	create_test_file_entries ${MOUNT_POINT}
+	create_test_file_entries "${MOUNT_POINT}"
 
-	sudo umount ${MOUNT_POINT}
+	sudo umount "${MOUNT_POINT}"
 }
